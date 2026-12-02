@@ -14,6 +14,7 @@ Small console apps, one per common task. Each one is a complete `Program.cs` you
 | [TransformToZugferd](TransformToZugferd/Program.cs) | Turn an ordinary PDF invoice into a ZUGFeRD invoice. AI reads the PDF, so a person checks the result. |
 | [ParsePdfInvoice](ParsePdfInvoice/Program.cs) | Read an ordinary PDF invoice, typed, scanned or photographed, into the invoice model with AI, and see how sure the read was per area. |
 | [ExtractJsonAndAttachments](ExtractJsonAndAttachments/Program.cs) | Read a received ZUGFeRD invoice as a typed `InvoiceDocument` and save its embedded attachments as a ZIP. |
+| [DetectFileType](DetectFileType/Program.cs) | Tell what a file is with `ExtractMetaAsync` (ZUGFeRD PDF, XRechnung or other e-invoice XML, regular PDF or other file), then validate an e-invoice with the matching method. |
 
 ## Run an example
 
@@ -30,4 +31,4 @@ The examples reference the library source in this repository. To use one in your
 dotnet add package InvoiceXml.Zugferd.XRechnung
 ```
 
-Get an API key with the **30-day free trial: 100 credits, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup). The calls use credits from your account, so run the examples with test data.
+Get an API key with a **free trial, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup). The calls use credits from your account, so run the examples with test data.

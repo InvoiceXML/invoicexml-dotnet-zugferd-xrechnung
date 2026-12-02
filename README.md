@@ -34,7 +34,7 @@ var pdf = await client.CreateZugferdAsync(new InvoiceDocument
 await pdf.SaveAsync("invoice.pdf");
 ```
 
-Totals, VAT breakdowns, the issue date and default payment terms are filled in by the API when you leave them empty. Get an API key with the **30-day free trial: 100 credits, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup).
+Totals, VAT breakdowns, the issue date and default payment terms are filled in by the API when you leave them empty. Get an API key with a **free trial, no credit card required** at [www.invoicexml.com/account/signup](https://www.invoicexml.com/account/signup).
 
 ## Why InvoiceXML
 
@@ -264,6 +264,18 @@ await zip.SaveAsync("attachments.zip");
 
 An extracted `InvoiceDocument` can be passed straight back to a create method, for example to turn an incoming XRechnung into a ZUGFeRD PDF.
 
+### Tell what a file is
+
+`ExtractMetaAsync` tells what a file is: a ZUGFeRD or Factur-X PDF, a CII or UBL e-invoice (XRechnung included), or a regular PDF or other file, with the declared profile, the validation endpoint to call next and whether the invoice embeds attachments. Any file type can be sent, so an inbound mailbox can sort e-invoices from other attachments before validating them.
+
+```csharp
+var meta = await client.ExtractMetaAsync(File.ReadAllBytes("attachment.pdf"));
+if (meta.IsEInvoice)
+    Console.WriteLine($"{meta.Type} ({meta.Syntax}, {meta.Profile}), validate with {meta.ValidateWith}, attachments: {meta.HasAttachments}");
+```
+
+A file that is no e-invoice is a normal result with `Type` set to `pdf` or `other`, not an exception. See the [extract meta docs](https://www.invoicexml.com/docs/api/extract/meta).
+
 ### Read a PDF invoice with AI
 
 `ParseJsonAsync` reads an ordinary PDF invoice, typed, scanned or photographed, into the same `InvoiceDocument` model. AI reads the PDF, so a person must check the data before it is used. The result says how sure the read was and which language the invoice is written in.
@@ -306,7 +318,7 @@ Any other refused request throws `InvoiceXmlApiException` with the HTTP `StatusC
 
 ## Examples
 
-The [examples](https://github.com/InvoiceXML/invoicexml-dotnet-zugferd-xrechnung/tree/main/examples) folder holds small console apps that each show one common task from start to finish: creating a ZUGFeRD invoice with your own PDF, creating a CII XML and embedding it, emailing an invoice or your own PDF, validating, rendering, converting, transforming a PDF invoice, reading a PDF invoice with AI and reading e-invoices. See the [examples overview](https://github.com/InvoiceXML/invoicexml-dotnet-zugferd-xrechnung/blob/main/examples/README.md) for the list and how to run them.
+The [examples](https://github.com/InvoiceXML/invoicexml-dotnet-zugferd-xrechnung/tree/main/examples) folder holds small console apps that each show one common task from start to finish: creating a ZUGFeRD invoice with your own PDF, creating a CII XML and embedding it, emailing an invoice or your own PDF, validating, rendering, converting, transforming a PDF invoice, reading a PDF invoice with AI, reading e-invoices and telling what a file is. See the [examples overview](https://github.com/InvoiceXML/invoicexml-dotnet-zugferd-xrechnung/blob/main/examples/README.md) for the list and how to run them.
 
 ## Endpoints
 
@@ -336,6 +348,7 @@ The [examples](https://github.com/InvoiceXML/invoicexml-dotnet-zugferd-xrechnung
 | `ConvertXRechnungToZugferdAsync` | `POST /v1/convert/xrechnung/to/zugferd` | [reference](https://www.invoicexml.com/docs/api/convert/xrechnung/to/zugferd) |
 | `ExtractJsonAsync` | `POST /v1/extract/json` | [reference](https://www.invoicexml.com/docs/api/extract/json) |
 | `ExtractAttachmentsAsync` | `POST /v1/extract/attachments` | [reference](https://www.invoicexml.com/docs/api/extract/attachments) |
+| `ExtractMetaAsync` | `POST /v1/extract/meta` | [reference](https://www.invoicexml.com/docs/api/extract/meta) |
 | `ParseJsonAsync` | `POST /v1/parse/json` | [reference](https://www.invoicexml.com/docs/api/parse/json) |
 | `TransformToZugferdAsync` | `POST /v1/transform/to/zugferd` | [reference](https://www.invoicexml.com/docs/api/transform/to/zugferd) |
 | `TransformToXRechnungAsync` | `POST /v1/transform/to/xrechnung` | [reference](https://www.invoicexml.com/docs/api/transform/to/xrechnung) |

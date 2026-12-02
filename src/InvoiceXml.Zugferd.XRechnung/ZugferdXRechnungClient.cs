@@ -363,6 +363,14 @@ public sealed class ZugferdXRechnungClient : IZugferdXRechnungClient, IDisposabl
     public async Task<InvoiceFile> ExtractAttachmentsAsync(Stream file, string? fileName = null, CancellationToken cancellationToken = default) =>
         await ExtractAttachmentsAsync(await RequestContent.BufferAsync(file, cancellationToken).ConfigureAwait(false), fileName, cancellationToken).ConfigureAwait(false);
 
+    /// <inheritdoc />
+    public Task<ExtractMetaResponse> ExtractMetaAsync(byte[] file, string? fileName = null, CancellationToken cancellationToken = default) =>
+        PostFileForJsonAsync<ExtractMetaResponse>("v1/extract/meta", file, nameof(file), fileName, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<ExtractMetaResponse> ExtractMetaAsync(Stream file, string? fileName = null, CancellationToken cancellationToken = default) =>
+        await ExtractMetaAsync(await RequestContent.BufferAsync(file, cancellationToken).ConfigureAwait(false), fileName, cancellationToken).ConfigureAwait(false);
+
     /// <summary>Disposes the <see cref="HttpClient"/> if the client created it.</summary>
     public void Dispose()
     {

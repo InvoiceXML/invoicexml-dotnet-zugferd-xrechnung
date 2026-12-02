@@ -448,4 +448,22 @@ public interface IZugferdXRechnungClient
 
     /// <inheritdoc cref="ExtractAttachmentsAsync(byte[], string?, CancellationToken)"/>
     Task<InvoiceFile> ExtractAttachmentsAsync(Stream file, string? fileName = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Tells what a file is: a ZUGFeRD or Factur-X PDF, a CII or UBL e-invoice (XRechnung included),
+    /// or a regular PDF or other file, with the declared profile, the validation endpoint to call next
+    /// and whether the invoice embeds attachments. Any file type can be sent (<c>POST /v1/extract/meta</c>).
+    /// </summary>
+    /// <param name="file">Any file, for example a mail attachment.</param>
+    /// <param name="fileName">File name sent with the upload. Defaults by content type. The type is read from the content, not the name.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>What the file is. A file that is no e-invoice is a normal result, not an exception.</returns>
+    /// <exception cref="InvoiceXmlApiException">
+    /// The file is empty (<see cref="InvoiceXmlErrorCode.MissingFile"/>), a PDF cannot be opened
+    /// (<see cref="InvoiceXmlErrorCode.PdfError"/>), or the request was refused.
+    /// </exception>
+    Task<ExtractMetaResponse> ExtractMetaAsync(byte[] file, string? fileName = null, CancellationToken cancellationToken = default);
+
+    /// <inheritdoc cref="ExtractMetaAsync(byte[], string?, CancellationToken)"/>
+    Task<ExtractMetaResponse> ExtractMetaAsync(Stream file, string? fileName = null, CancellationToken cancellationToken = default);
 }

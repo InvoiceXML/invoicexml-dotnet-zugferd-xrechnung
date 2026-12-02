@@ -268,6 +268,81 @@ public class FileEndpointTests
         Assert.Equal(zip, file.ToArray());
     }
 
+    [Fact]
+    public async Task ExtractMeta_returns_what_the_file_is()
+    {
+        var (client, handler) = TestData.CreateClient();
+        handler.ReplyJson(
+            """
+            {
+              "type": "hybrid-pdf",
+              "isEInvoice": true,
+              "syntax": "cii",
+              "profile": "en16931",
+              "customizationId": "urn:cen.eu:en16931:2017",
+              "validateWith": "/v1/validate/zugferd",
+              "hasAttachments": true,
+              "futureFlag": 42
+            }
+            """);
+
+        var meta = await client.ExtractMetaAsync(TestData.Pdf, "attachment.pdf");
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("/v1/extract/meta", request.Uri.AbsolutePath);
+        Assert.Equal(TestData.Pdf, request.Part("file").Body);
+        Assert.Equal("attachment.pdf", request.Part("file").FileName);
+        Assert.Equal("hybrid-pdf", meta.Type);
+        Assert.True(meta.IsEInvoice);
+        Assert.Equal("cii", meta.Syntax);
+        Assert.Equal("en16931", meta.Profile);
+        Assert.Equal("urn:cen.eu:en16931:2017", meta.CustomizationId);
+        Assert.Equal("/v1/validate/zugferd", meta.ValidateWith);
+        Assert.True(meta.HasAttachments);
+    }
+
+    [Fact]
+    public async Task ExtractMeta_for_a_file_that_is_no_e_invoice_returns_nulls()
+    {
+        var (client, handler) = TestData.CreateClient();
+        handler.ReplyJson(
+            """{"type":"other","isEInvoice":false,"syntax":null,"profile":null,"customizationId":null,"validateWith":null,"hasAttachments":false}""");
+
+        using var stream = new MemoryStream(TestData.Xml);
+        var meta = await client.ExtractMetaAsync(stream);
+
+        Assert.Equal(TestData.Xml, Assert.Single(handler.Requests).Part("file").Body);
+        Assert.Equal("other", meta.Type);
+        Assert.False(meta.IsEInvoice);
+        Assert.Null(meta.Syntax);
+        Assert.Null(meta.Profile);
+        Assert.Null(meta.CustomizationId);
+        Assert.Null(meta.ValidateWith);
+        Assert.False(meta.HasAttachments);
+        await Assert.ThrowsAsync<ArgumentNullException>(() => client.ExtractMetaAsync((byte[])null!));
+    }
+
+    [Fact]
+    public async Task ExtractMeta_retries_too_many_requests()
+    {
+        var (client, handler) = TestData.CreateClient();
+        var delays = new List<TimeSpan>();
+        client.Transport.Delay = (delay, _) =>
+        {
+            delays.Add(delay);
+            return Task.CompletedTask;
+        };
+        handler.ReplyTooManyRequests(TimeSpan.FromSeconds(2));
+        handler.ReplyJson("""{"type":"pdf","isEInvoice":false,"hasAttachments":false}""");
+
+        var meta = await client.ExtractMetaAsync(TestData.Pdf);
+
+        Assert.Equal([TimeSpan.FromSeconds(2)], delays);
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(TestData.Pdf, handler.Requests[1].Part("file").Body);
+        Assert.Equal("pdf", meta.Type);
+    }
+
     private sealed class NonSeekableStream(byte[] content) : MemoryStream(content)
     {
         public override bool CanSeek => false;
