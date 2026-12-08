@@ -88,6 +88,8 @@ internal sealed class InvoiceOptionsBody
 
     public XRechnungSyntax? Syntax { get; set; }
 
+    public string? Schema { get; set; }
+
     public PdfLanguage? Language { get; set; }
 
     public string? BrandColor { get; set; }
@@ -121,6 +123,7 @@ internal sealed class InvoiceOptionsBody
         ? null
         : new InvoiceOptionsBody
         {
+            Schema = string.IsNullOrWhiteSpace(options.Schema) ? null : options.Schema,
             Language = options.Language,
         };
 

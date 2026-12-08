@@ -107,6 +107,12 @@ public sealed class PaymentDetails
     /// <summary>SEPA direct debit mandate reference.</summary>
     public string? MandateReference { get; set; }
 
+    /// <summary>The seller's SEPA creditor identifier, for SEPA direct debit.</summary>
+    public string? CreditorIdentifier { get; set; }
+
+    /// <summary>IBAN of the buyer's account to be debited, for direct debit.</summary>
+    public string? DebitedAccountIdentifier { get; set; }
+
     /// <summary>Payment terms as text. Filled in by the API when an amount is due and none is given.</summary>
     public string? PaymentTerms { get; set; }
 }

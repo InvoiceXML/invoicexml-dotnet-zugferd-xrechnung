@@ -96,6 +96,15 @@ public sealed class UblOptions
 public sealed class CiiOptions
 {
     /// <summary>
+    /// Schema the produced CII is validated against, a value from <see cref="CiiSchemas"/>.
+    /// <see cref="CiiSchemas.D16b"/> (the default) uses the generic UN/CEFACT CII D16B schema.
+    /// <see cref="CiiSchemas.Zugferd"/> or <see cref="CiiSchemas.FacturX"/> uses the ZUGFeRD / Factur-X
+    /// schema of the profile declared in <see cref="InvoiceDocument.SpecificationId"/>, as the ZUGFeRD
+    /// and Factur-X create endpoints do.
+    /// </summary>
+    public string? Schema { get; set; }
+
+    /// <summary>
     /// Language of the default texts the API writes when you leave them empty, such as payment
     /// terms. Defaults to English.
     /// </summary>

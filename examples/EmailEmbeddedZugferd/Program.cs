@@ -61,8 +61,9 @@ try
     // Read the PDF first, so a wrong path stops the example before any API call.
     var pdf = await File.ReadAllBytesAsync(PdfPath);
 
-    // 1. Build the CII XML from the invoice data. Language words the default texts, such as the payment terms.
-    var cii = await client.CreateCiiAsync(invoice, new CiiOptions { Language = PdfLanguage.De });
+    // 1. Build the CII XML from the invoice data. Schema validates it against the ZUGFeRD profile
+    //    schema, and Language words the default texts, such as the payment terms.
+    var cii = await client.CreateCiiAsync(invoice, new CiiOptions { Schema = CiiSchemas.Zugferd, Language = PdfLanguage.De });
 
     // 2. Embed the XML into your PDF and email the ZUGFeRD invoice. Both are validated before anything is sent.
     var sent = await client.EmailEmbeddedZugferdAsync(pdf, cii.ToArray(), email, Path.GetFileName(PdfPath));
