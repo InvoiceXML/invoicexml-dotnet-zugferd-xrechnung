@@ -175,4 +175,7 @@ public enum InvoiceXmlErrorCode
 
     /// <summary>The amounts read from the PDF do not add up to its printed total (HTTP 400). Billed; correct invoiceData and create the invoice from it.</summary>
     TotalsMismatch = 4024,
+
+    /// <summary>The PDF has more pages than AI extraction reads (HTTP 400). The error detail names the page count and the limit.</summary>
+    TooManyPages = 4025,
 }
