@@ -39,7 +39,7 @@ internal static class TestData
         PaymentDetails = new PaymentDetails
         {
             PaymentMeansCode = PaymentMeansCodes.SepaCreditTransfer,
-            PaymentAccountIdentifier = "DE89370400440532013000",
+            PaymentAccounts = { new PaymentAccount { PaymentAccountIdentifier = "DE89370400440532013000" } },
         },
         Lines =
         {

@@ -12,8 +12,8 @@
   <!-- NuGet package metadata -->
   <PropertyGroup>
     <PackageId>InvoiceXml.Zugferd.XRechnung</PackageId>
-    <Version>1.6.0</Version>
-    <PackageReleaseNotes>Adds ExtractMetaAsync, which tells what a file is (a ZUGFeRD or Factur-X PDF, a CII or UBL e-invoice with XRechnung included, or a regular PDF or other file), with the declared profile, the validation endpoint to call next and whether the invoice embeds attachments, and a DetectFileType example. Adds InvoiceTypeCode.SelfBilledCreditNote (261) and InvoiceTypeCode.SelfBilledPrepaymentInvoice (500). IZugferdXRechnungClient gains the two ExtractMetaAsync methods, which breaks hand-written implementations of the interface.</PackageReleaseNotes>
+    <Version>1.7.0</Version>
+    <PackageReleaseNotes>Adds PaymentDetails.PaymentAccounts and the PaymentAccount type: an invoice can offer the buyer several bank accounts, each with its IBAN, account holder and BIC, and the first one is the main account used for the payment QR code. Migration: PaymentDetails.PaymentAccountIdentifier, PaymentAccountName and Bic are obsolete; use PaymentAccounts[0] instead. They keep working on the first account until the next major version removes them. CreateCiiAsync takes CiiOptions.Schema, a value from CiiSchemas: D16b (the default) validates the CII against the generic UN/CEFACT CII D16B schema, Zugferd or FacturX against the ZUGFeRD or Factur-X schema of the declared profile. PaymentDetails gains CreditorIdentifier and DebitedAccountIdentifier for SEPA direct debit. Adds InvoiceXmlErrorCode.TooManyPages (4025), returned when a PDF has more pages than AI extraction reads.</PackageReleaseNotes>
     <Title>ZUGFeRD and XRechnung for .NET (InvoiceXML API client)</Title>
     <Authors>InvoiceXML</Authors>
     <Company>InvoiceXML</Company>

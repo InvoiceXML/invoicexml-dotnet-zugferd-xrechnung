@@ -81,7 +81,7 @@ internal static class LiveInvoices
         PaymentDetails = new PaymentDetails
         {
             PaymentMeansCode = PaymentMeansCodes.SepaCreditTransfer,
-            PaymentAccountIdentifier = "DE27100777770209299700",
+            PaymentAccounts = { new PaymentAccount { PaymentAccountIdentifier = "DE27100777770209299700" } },
         },
         Lines =
         {

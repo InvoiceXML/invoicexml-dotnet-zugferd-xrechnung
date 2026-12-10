@@ -75,7 +75,7 @@ var invoice = new InvoiceDocument
     PaymentDetails = new PaymentDetails
     {
         PaymentMeansCode = PaymentMeansCodes.SepaCreditTransfer,
-        PaymentAccountIdentifier = "DE27100777770209299700",
+        PaymentAccounts = { new PaymentAccount { PaymentAccountIdentifier = "DE27100777770209299700" } },
     },
     Lines =
     {
@@ -98,6 +98,8 @@ var cii = await client.CreateXRechnungAsync(invoice, new XRechnungOptions // or 
 });
 await xml.SaveAsync(xml.FileName ?? "invoice.xml");
 ```
+
+`PaymentDetails.PaymentAccounts` takes as many bank accounts as you want to offer the buyer, each with its IBAN, account holder and BIC. The first one is the main account, used for the payment QR code.
 
 ### Create a UBL invoice
 

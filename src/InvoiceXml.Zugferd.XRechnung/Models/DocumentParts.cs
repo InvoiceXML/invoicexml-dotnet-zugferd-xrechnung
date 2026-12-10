@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace InvoiceXml.Zugferd.XRechnung;
 
@@ -95,14 +97,37 @@ public sealed class PaymentDetails
     /// <summary>Remittance information the payer should quote, for example the invoice number.</summary>
     public string? RemittanceInformation { get; set; }
 
-    /// <summary>Account to pay into, usually an IBAN.</summary>
-    public string? PaymentAccountIdentifier { get; set; }
+    /// <summary>
+    /// Bank accounts the buyer can pay into, in order. The first entry is the main account, used for the payment QR code.
+    /// </summary>
+    public IList<PaymentAccount> PaymentAccounts { get; set; } = new List<PaymentAccount>();
 
-    /// <summary>Name of the account holder.</summary>
-    public string? PaymentAccountName { get; set; }
+    /// <summary>Account to pay into of the first entry in <see cref="PaymentAccounts"/>. Setting it creates that entry when the list is empty.</summary>
+    [Obsolete("Use PaymentAccounts[0].PaymentAccountIdentifier instead. This property will be removed in the next major version.")]
+    [JsonIgnore]
+    public string? PaymentAccountIdentifier
+    {
+        get => FirstAccount(create: false)?.PaymentAccountIdentifier;
+        set { if (FirstAccount(create: value is not null) is { } account) account.PaymentAccountIdentifier = value; }
+    }
 
-    /// <summary>BIC of the payment service provider.</summary>
-    public string? Bic { get; set; }
+    /// <summary>Account holder name of the first entry in <see cref="PaymentAccounts"/>. Setting it creates that entry when the list is empty.</summary>
+    [Obsolete("Use PaymentAccounts[0].PaymentAccountName instead. This property will be removed in the next major version.")]
+    [JsonIgnore]
+    public string? PaymentAccountName
+    {
+        get => FirstAccount(create: false)?.PaymentAccountName;
+        set { if (FirstAccount(create: value is not null) is { } account) account.PaymentAccountName = value; }
+    }
+
+    /// <summary>BIC of the first entry in <see cref="PaymentAccounts"/>. Setting it creates that entry when the list is empty.</summary>
+    [Obsolete("Use PaymentAccounts[0].Bic instead. This property will be removed in the next major version.")]
+    [JsonIgnore]
+    public string? Bic
+    {
+        get => FirstAccount(create: false)?.Bic;
+        set { if (FirstAccount(create: value is not null) is { } account) account.Bic = value; }
+    }
 
     /// <summary>SEPA direct debit mandate reference.</summary>
     public string? MandateReference { get; set; }
@@ -115,6 +140,38 @@ public sealed class PaymentDetails
 
     /// <summary>Payment terms as text. Filled in by the API when an amount is due and none is given.</summary>
     public string? PaymentTerms { get; set; }
+
+    // The entry the deprecated single-account properties read and write. Created on demand only
+    // when a value is set, so clearing a property on an empty list adds no blank account.
+    private PaymentAccount? FirstAccount(bool create)
+    {
+        if (PaymentAccounts.Count > 0)
+        {
+            return PaymentAccounts[0];
+        }
+
+        if (!create)
+        {
+            return null;
+        }
+
+        var account = new PaymentAccount();
+        PaymentAccounts.Add(account);
+        return account;
+    }
+}
+
+/// <summary>A bank account the buyer can pay into.</summary>
+public sealed class PaymentAccount
+{
+    /// <summary>Account to pay into, usually an IBAN.</summary>
+    public string? PaymentAccountIdentifier { get; set; }
+
+    /// <summary>Name of the account holder.</summary>
+    public string? PaymentAccountName { get; set; }
+
+    /// <summary>BIC of the payment service provider.</summary>
+    public string? Bic { get; set; }
 }
 
 /// <summary>Where and when goods or services were delivered.</summary>
