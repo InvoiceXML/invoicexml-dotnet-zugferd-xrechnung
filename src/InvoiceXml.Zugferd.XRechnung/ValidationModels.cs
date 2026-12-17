@@ -93,6 +93,13 @@ public sealed class ValidationDetails
     /// <summary>For ZUGFeRD PDFs: whether an embedded invoice XML was found.</summary>
     public bool? HasEmbeddedXml { get; set; }
 
+    /// <summary>
+    /// For a PDF: whether the file itself is a valid PDF/A-3, the file format of a hybrid
+    /// invoice. False makes the invoice invalid, and <see cref="InvoiceValidationResult.Errors"/>
+    /// then names each PDF/A-3 rule the file breaks. Null when the file was not checked.
+    /// </summary>
+    public bool? PdfaValid { get; set; }
+
     /// <summary>Any further fields the API returns.</summary>
     [JsonExtensionData]
     public IDictionary<string, JsonElement>? AdditionalData { get; set; }
@@ -114,7 +121,8 @@ public sealed class ValidationFinding
 
     /// <summary>
     /// Validation layer that produced the finding: <c>xsd</c> (structure), <c>en16931</c>
-    /// (European core rules) or <c>cius</c> (profile rules such as the German XRechnung rules).
+    /// (European core rules), <c>cius</c> (profile rules such as the German XRechnung rules) or
+    /// <c>pdfa</c> (PDF/A-3 rules on the PDF file of a ZUGFeRD invoice).
     /// See <see cref="ValidationLayers"/>.
     /// </summary>
     public string? Layer { get; set; }
@@ -158,6 +166,9 @@ public static class ValidationLayers
 
     /// <summary>Profile rules on top of EN 16931, such as the German XRechnung rules.</summary>
     public const string Cius = "cius";
+
+    /// <summary>PDF/A-3 rules on the PDF file of a hybrid invoice, not on its XML.</summary>
+    public const string Pdfa = "pdfa";
 }
 
 /// <summary>One row of the field report: an invoice field, its value and its findings.</summary>

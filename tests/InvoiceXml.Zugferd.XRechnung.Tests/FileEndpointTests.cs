@@ -77,6 +77,40 @@ public class FileEndpointTests
     }
 
     [Fact]
+    public async Task ValidateZugferd_reports_a_pdf_file_that_is_not_pdfa_3()
+    {
+        var (client, handler) = TestData.CreateClient();
+        handler.ReplyJson(
+            """
+            {
+              "valid": false,
+              "detail": "The embedded XML is valid, but the PDF is not a valid PDF/A-3 document.",
+              "data": { "hasEmbeddedXml": true, "pdfaValid": false, "schemaValid": true, "schematronValid": true, "profile": "en16931" },
+              "errors": [
+                {
+                  "rule": "PDFA-6.3.2-2",
+                  "layer": "pdfa",
+                  "line": null,
+                  "message": "If present, the F key's Print flag bit shall be set to 1.",
+                  "fields": [],
+                  "raw": "[PDFA-6.3.2-2] PDFA: ISO 19005-3:2012, clause 6.3.2, test 2, 1 failed check"
+                }
+              ],
+              "warnings": []
+            }
+            """);
+
+        var result = await client.ValidateZugferdAsync(TestData.Pdf, "rechnung.pdf");
+
+        Assert.False(result.Valid);
+        Assert.False(result.Data?.PdfaValid);
+        Assert.True(result.Data?.SchematronValid);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal("PDFA-6.3.2-2", error.Rule);
+        Assert.Equal(ValidationLayers.Pdfa, error.Layer);
+    }
+
+    [Fact]
     public async Task ValidateXRechnung_uploads_xml_with_default_file_name()
     {
         var (client, handler) = TestData.CreateClient();

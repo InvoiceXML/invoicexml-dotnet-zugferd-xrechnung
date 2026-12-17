@@ -196,6 +196,8 @@ else
 }
 ```
 
+For a ZUGFeRD PDF the file itself is checked against PDF/A-3 as well: `result.Data?.PdfaValid` is true or false, and null when the file was not checked. A finding with layer `pdfa` names the PDF/A-3 rule the file breaks.
+
 `ValidateXRechnungAsync` does the same for XRechnung XML in UBL or CII syntax. A finding with layer `cius` means the invoice meets EN 16931 but misses a German requirement, such as a missing Leitweg-ID. `result.Report` lists every invoice field with its value and the findings that concern it, ready for a review screen.
 
 ### Get a printable validation report
